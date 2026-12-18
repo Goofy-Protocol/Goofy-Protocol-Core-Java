@@ -19,7 +19,7 @@ Then you can add the dependency:
 <dependency>
     <groupId>com.masl</groupId>
     <artifactId>goofy-protocol-core</artifactId>
-    <version>[0.0.1,)</version>
+    <version>[0.2.0,)</version>
 </dependency>
 ```
 

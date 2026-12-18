@@ -3,10 +3,11 @@ package com.masl.goofy_protocol_core.crypto.connected;
 import com.masl.goofy_protocol_core.crypto.isolated.SecretUtils;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.AsymmCrypto;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.GlobAsymmCrypto;
+import tools.jackson.databind.ObjectMapper;
 
-import java.util.Base64;
-import java.util.List;
-import java.util.Map;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class HandleCrypto implements GenericHandleCrypto {
@@ -171,5 +172,22 @@ public class HandleCrypto implements GenericHandleCrypto {
             }
             return pubSplitKey;
         });
+    }
+
+    // Static Method to load the Wordlist (for external projects)
+    // Stored in resources/data/handle_words.json
+    private static final String HANDLE_WORDS_PATH = "data/handle_words.json";
+    synchronized public static List<String> loadWordListFromResources() {
+        try (InputStream input = HandleCrypto.class.getClassLoader().getResourceAsStream(HANDLE_WORDS_PATH)) {
+            if (input == null)
+                throw new IOException("Resource not found!");
+
+            String[] words = new ObjectMapper().readValue(input, String[].class);
+            List<String> wordList = new ArrayList<>(Arrays.asList(words));
+            // log.debug("Loaded {} words for handle generation", wordList.size());
+            return wordList;
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to load handle words from " + HANDLE_WORDS_PATH, e);
+        }
     }
 }
