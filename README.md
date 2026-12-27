@@ -4,29 +4,15 @@ The Java Core for the Goofy Protocol, handling encryption and Identity Handles.
 Extracted from my original [repo](https://github.com/marceldobehere/goofy-protocol-fis).
 
 ## Add as dependency
-To add the core lib as a dependency, you need to firstly add the Github Repository to your pom.xml:
-```xml
-<repositories>
-    <repository>
-        <id>github</id>
-        <name>goofy-protocol</name>
-        <url>https://maven.pkg.github.com/goofy-protocol/goofy-protocol-core-java</url>
-    </repository>
-</repositories>
-```
-Then you can add the dependency:
-```xml
-<dependency>
-    <groupId>com.masl</groupId>
-    <artifactId>goofy-protocol-core</artifactId>
-    <version>[0.2.0,)</version>
-</dependency>
-```
+You can copy the maven dependency [here](https://central.sonatype.com/artifact/systems.rocc.goofy-protocol/goofy-protocol-core).
 
 ## Build
 Build it using `mvn clean install`.
 
 This will also run the unit tests.
+
+## Publish
+I publish using `mvn -Pdeployment clean deploy`
 
 ## Performance testing
 You can run the tests inside `CryptoPerfTests.java` to check the performance on your machine. 

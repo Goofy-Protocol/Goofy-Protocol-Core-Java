@@ -4,11 +4,37 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <name>Goofy Protocol Core</name>
-    <groupId>com.masl</groupId>
+    <groupId>systems.rocc.goofy-protocol</groupId>
     <artifactId>goofy-protocol-core</artifactId>
-    <version>0.2.1</version>
+    <version>0.2.3</version>
     <packaging>jar</packaging>
+
+    <name>Goofy Protocol Core</name>
+    <description>The Java Core for the Goofy Protocol, handling encryption and Identity Handles</description>
+    <url>https://github.com/Goofy-Protocol/Goofy-Protocol-Core-Java</url>
+
+    <licenses>
+        <license>
+            <name>AGPL-3.0</name>
+            <url>https://www.gnu.org/licenses/agpl-3.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>Marcel Zietek</name>
+            <email>marcel.zietek06@gmail.com</email>
+            <organization>Goofy Protocol</organization>
+            <organizationUrl>https://github.com/Goofy-Protocol</organizationUrl>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git://github.com/Goofy-Protocol/Goofy-Protocol-Core-Java.git</connection>
+        <developerConnection>scm:git:ssh://github.com:Goofy-Protocol/Goofy-Protocol-Core-Java.git</developerConnection>
+        <url>https://github.com/Goofy-Protocol/Goofy-Protocol-Core-Java/tree/main</url>
+    </scm>
 
     <properties>
         <java.version>25</java.version>
@@ -102,11 +128,71 @@
         </plugins>
     </build>
 
-    <distributionManagement>
-        <repository>
-            <id>github</id>
-            <name>goofy-protocol</name>
-            <url>https://maven.pkg.github.com/goofy-protocol/goofy-protocol-core-java</url>
-        </repository>
-    </distributionManagement>
+    <profiles>
+        <profile>
+            <id>deployment</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>3.12.0</version>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <configuration>
+                            <keyname>02892FC040297A55AC01503FE9CC7B5B0F44E65F</keyname>
+                            <gpgArguments>
+                                <arg>--pinentry-mode</arg>
+                                <arg>loopback</arg>
+                            </gpgArguments>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>true</autoPublish>
+                            <waitUntil>published</waitUntil>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
