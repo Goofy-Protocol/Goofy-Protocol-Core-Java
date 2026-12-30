@@ -6,7 +6,7 @@
 
     <groupId>systems.rocc.goofy-protocol</groupId>
     <artifactId>goofy-protocol-core</artifactId>
-    <version>0.2.3</version>
+    <version>0.2.4</version>
     <packaging>jar</packaging>
 
     <name>Goofy Protocol Core</name>
@@ -57,6 +57,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>3.3.1</version>
+        </dependency>
+        <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcpkix-jdk18on</artifactId>
             <version>1.87</version>
@@ -101,11 +106,6 @@
             <artifactId>junitperf-junit5</artifactId>
             <version>1.37.0</version>
             <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>tools.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>3.3.1</version>
         </dependency>
     </dependencies>
 
