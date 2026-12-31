@@ -59,7 +59,7 @@ The certificate allows you to either fully disable your identity or to "change" 
 This allows users to maintain a single identity securely for as long as they like, without giving up the security of new potential algorithms or having a single point of failure!
 
 
-### Implementation Plans
+## Implementation Plans / TODOs
 
 * [x] Implement the Revocation Certificate in the Core Library
 * [ ] Implement the Multiple Keypair & Revocation/Update System
@@ -67,6 +67,7 @@ This allows users to maintain a single identity securely for as long as they lik
     * This could use extra headers or lookup methods to get all necessary data.
     * It is important to differenciate between the FIDS and the services, as the services should ideally just look it up on the FIDS and the FIDS should get it from the user directly somehow.
     * Potentially the services can try to validate the signed request and if it fails they could try to do a new lookup of the handle and potentially refresh the associated keys.
+  * [ ] Inside the Core and Commons Library, in the places where User Identities matter and their public key gets accessed, the methods should ideally provide a List instead
   * [ ] Inside the Commons Library (Helper Methods, Update Mechanisms, Complete Identity Disabling)
     * It is important that the revocation certificate can only be used once and gets stored so that in the future the cryptographic keys can no longer be used. ideally if the identity is fully locked out, maybe there should be a method to let services know that they could restrict/disable/delete(?) the user
   * [ ] Inside the FIDS and IRC Backend
@@ -82,9 +83,8 @@ This allows users to maintain a single identity securely for as long as they lik
     * When creating an identity EXPORT/DOWNLOAD THE REVOCATION CERTIFICATE!!! INFORM THE USER!!!
   * [ ] UI to see all keypairs for the cryptographic identity and be able to validate them
   * [ ] UI to use a revocation certificate to either migrate to a new keypair or to fully disable it. WARN USER!!!
-* [ ] A
-* [ ] A
-* [ ] A
+* [ ] Look into the Security / Cryptographic Strength of the Handle Derivation, to see if I can improve it at all, since the bits are kind of limited but the computation time to generate a single handle is rather "large".
+  * Does brute forcing identities until your hash starts with x amount of 0s improve it more than increasing the amount of pbkdf2 iterations by a certain amount? What is the difference / how do they compare?
 * [ ] Add a system here or in the commons to support cryptographic timestamps. (Similar to AsymmCrypto, etc.)
   * While not necessary for the root revocation certificate, it could be useful for other applications, such as inside post bodies in social media services or with other certificates that are time sensitive.
   * It would be nice to have a standardized interface for these sorts of operations, similar to the sign and verify methods of the asymmetric keypairs. Ideally it would support several providers or at least be extensible for the future.
@@ -95,7 +95,8 @@ A Handle lookup should provide a list of all identity keypairs, ideally it shoul
 It could be interesting to see if I could link the public split keys and identities and maybe the revocation certificates (if used) to some global key attestation servers (normally for pgp). That could be useful if the system is too fragmented, potentially I could also smuggle information about the FIDS for the identity into it?
 
 
-
+I should maybe add other certifications to migrate a user without the root revocation certificate?
+If I do that, these types of certificates should not be accepted by the FIDS or Service directly, they should have some type of cooldown duration, like 24h or whatever in case the identity is compromised and an attacker made the certificate. This would give the original user time to use the root revocation certificate.
 
 
 
