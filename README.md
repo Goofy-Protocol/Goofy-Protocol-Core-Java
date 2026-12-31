@@ -70,7 +70,11 @@ This allows users to maintain a single identity securely for as long as they lik
   * [ ] Inside the Core and Commons Library, in the places where User Identities matter and their public key gets accessed, the methods should ideally provide a List instead
   * [ ] Inside the Commons Library (Helper Methods, Update Mechanisms, Complete Identity Disabling)
     * It is important that the revocation certificate can only be used once and gets stored so that in the future the cryptographic keys can no longer be used. ideally if the identity is fully locked out, maybe there should be a method to let services know that they could restrict/disable/delete(?) the user
+  * [ ] Inside the FIDS and IRC Backend -> Server Identity and how it should be structured / if its needed
+    * In general I should look into how that would work for servers&services, especially since they don't have a FIDS so their identity needs to be fully self contained!
+    * Also relevant when a service performs a signed request!
   * [ ] Inside the FIDS and IRC Backend
+    * [ ] All Instances of `AsymmFullKeyPair identity` should have use a custom class instead (Relevant for frontend!!)
   * [ ] Inside the Spec Document / Relevant Areas
 * [ ] Port the changes and updates to the JS Core & Commons Lib
 * [ ] Create Frontend Methods/Utils for dealing with E2EE / Symmetrically Encrypted Data
