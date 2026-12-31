@@ -25,6 +25,18 @@ public class GlobAsymmCrypto {
         return parsed.isSigValid(crypto);
     }
 
+    public boolean checkRevocationCert(String pubSplitKey, String revCertStr) {
+        AsymmCrypto.AsymmPubKeyPair parsed = AsymmCrypto.AsymmPubKeyPair.parse(pubSplitKey);
+        AsymmCrypto crypto = forType(parsed.type());
+        if (crypto == null)
+            throw new IllegalArgumentException("Invalid type");
+        if (!crypto.checkPubKeyPair(parsed, parsed.type()))
+            return false;
+
+        AsymmCrypto.RevocationCertificate revCert = AsymmCrypto.RevocationCertificate.parse(revCertStr);
+        return parsed.isRootRevocationCertValid(revCert, crypto);
+    }
+
     public AsymmCrypto.AsymmFullKeyPair generateKeypair(AsymmCryptoType type) {
         AsymmCrypto crypto = forType(type);
         if (crypto == null)

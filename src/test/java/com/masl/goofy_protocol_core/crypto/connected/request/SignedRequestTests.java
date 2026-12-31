@@ -30,10 +30,10 @@ import static org.mockito.Mockito.doReturn;
 class SignedRequestTests extends BaseCryptoTestBase {
     // Using EC_C25519 & DEF_METHOD & DEF_PATH & DEF_BODY
 	private static final Map<String, String> knownHeaders = Map.of(
-		"X-Goofy-Public-Key", "PUB.EC_C25519.MCowBQYDK2VwAyEAUjDbklJIC-tS6DWPl50vl_jYh5pxx68rHCQ89gpEWWA=.MCowBQYDK2VuAyEAuaDP2Gxo36baT2Hl6M4vo3vG4wlku1Lud71pSHfO22U=.gFAbQl8p8Ln0igp0sl71UFJIjmeBCS5EP2De_2m7TSKdfOTd6IhlQAp6E0Ql87BZbR2e5iFp4qsvlpsfROxxDQ==",
-		"X-Goofy-Signature", "2nGWawycJfKAkmJMHyj8nzEdKQ86RT3iNFinWAsbPVh-0LTBeC1ZZzE7FLpnhr4ANIhhvVWmQmAVboyO1feRDg==",
-		"X-Goofy-Valid-Until", "1782942585680",
-		"X-Goofy-Id", "-8979107366769658500"
+		"X-Goofy-Public-Key", "PUB.EC_C25519.MCowBQYDK2VwAyEACUQLhiixdVR4VrIsD2cwSFh0nhHbFyeqraQ9oEzuNS0=.MCowBQYDK2VuAyEAK6Cm78GMVh4IepsIMC4gVVtNwtSDbsBCpQjkduIzplw=.rNoXtJwCASAp9aAuxHUOHWTEA9DyIc0OdyOlsWWLE7I=.vI0zCPqnK6dzIASGroiAuQwm3aJKmLa4xaEpdOWfTgYmiHwYrq_wCtPxiFO9aN77EyClufjhathTWNWa4mGaDw==",
+		"X-Goofy-Signature", "ahCIl5qbaKl6xBv11IwNVrRWNt1ifZS0-LvB5IQRtBSlo0JRZK0XgRKZqMtUcfRTgVqrdjgkHrKcvnNtd8RlBQ==",
+		"X-Goofy-Valid-Until", "1798678949647",
+		"X-Goofy-Id", "-8351726794996731587"
 	);
 
 	private static final String DEF_DOMAIN = "rocc.systems";

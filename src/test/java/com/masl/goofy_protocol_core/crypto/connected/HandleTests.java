@@ -16,8 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Slf4j
 @Tag("crypto")
 class HandleTests extends BaseCryptoTestBase {
-    private static final String knownPubSplitKey = "PUB.EC_P256.MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERCDEqWbiDmy3dM9G22qvRsZME_mYNP4Pjzr5l-RzOl_BYycCAwjjjfSiYcCanfPgJ2x6L5xqOpejjixBF6-47A==.X.X";
-	private static final String knownPubSplitKeyHandle = "kaval_rigor_flats26014";
+    private static final String knownPubSplitKey = "PUB.EC_P256.MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEZHMG4nrSPSwwfL6UvqnzP1taXsz2dTTC97OZ8QkOJ6qNV2Ak_U-ai1qFsdB5cvsDqhRrG5hB-QtQWNbc2EOQfg==.X.P1H8QP7TF1DENOWY5mzjCDgn0xGpwbtR79wh5BMc9DI=.MEYCIQC8nkcbhzTGSnT_wF9KMU9UBZVNGMVFMI9bRLTxRwjiWQIhAIRNX3KwtJASP83FVL65Hxy8gKYchmfH-3r5pr-c5QtU";
+	private static final String knownPubSplitKeyHandle = "jimmy_sargo_shtum5867";
 
 	private final GlobAsymmCrypto crypto = new GlobAsymmCrypto();
 

@@ -7,6 +7,7 @@ import javax.crypto.spec.PBEKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.spec.KeySpec;
+import java.util.Arrays;
 
 @Slf4j
 public class SecretUtils {
@@ -46,5 +47,30 @@ public class SecretUtils {
             log.error("Error generating SHA-256 hash: {}", e.getMessage(), e);
             return null;
         }
+    }
+
+    public static byte[] concatByteArrays(byte[]...arrays)
+    {
+        int totalLength = Arrays.stream(arrays).mapToInt(array -> array.length).sum();
+        byte[] result = new byte[totalLength];
+
+        int offset = 0;
+        for (byte[] array : arrays) {
+            System.arraycopy(array, 0, result, offset, array.length);
+            offset += array.length;
+        }
+
+        return result;
+    }
+
+    public static boolean byteArrayStartsWith(byte[] array, byte[] prefix) {
+        if (array == null || prefix == null || prefix.length > array.length)
+            return false;
+
+        for (int i = 0; i < prefix.length; i++)
+            if (array[i] != prefix[i])
+                return false;
+
+        return true;
     }
 }

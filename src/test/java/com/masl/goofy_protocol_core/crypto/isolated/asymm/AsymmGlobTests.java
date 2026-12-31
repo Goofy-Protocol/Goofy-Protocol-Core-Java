@@ -12,6 +12,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.security.SecureRandom;
 import java.security.Security;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
@@ -45,6 +46,55 @@ class AsymmGlobTests {
 		}
 		assertThat(keypair).isNotNull();
 		assertThat(crypto.checkPublicSplitKey(keypair.pub().serialize())).isTrue();
+	}
+
+	@ParameterizedTest(name = "Revocation cert check (type={0})")
+	@EnumSource(AsymmCryptoType.class)
+	void testGlobalAsymmCryptoKeygenRevocationCert(AsymmCryptoType type) {
+		// Create Keypair
+		var keypair = crypto.generateKeypair(type);
+		assertThat(keypair).isNotNull();
+
+		// Check Public Split Key
+		assertThat(crypto.checkPublicSplitKey(keypair.pub().serialize())).isTrue();
+
+		// Check Revocation Cert
+		var revCertStr = keypair.revCert().serialize();
+		assertThat(crypto.checkRevocationCert(keypair.pub().serialize(), revCertStr)).isTrue();
+	}
+
+	@ParameterizedTest(name = "Invalid Revocation cert check (type={0})")
+	@EnumSource(AsymmCryptoType.class)
+	void testGlobalAsymmCryptoKeygenInvalidRevocationCert(AsymmCryptoType type) {
+		// Create Keypairs
+		var keypair1 = crypto.generateKeypair(type);
+		var keypair2 = crypto.generateKeypair(type);
+		assertThat(keypair1).isNotNull();
+		assertThat(keypair2).isNotNull();
+
+		// Check Public Split Keys
+		assertThat(crypto.checkPublicSplitKey(keypair1.pub().serialize())).isTrue();
+		assertThat(crypto.checkPublicSplitKey(keypair2.pub().serialize())).isTrue();
+
+		// Check Revocation Certs
+		var revCertStr1 = keypair1.revCert().serialize();
+		var revCertStr2 = keypair2.revCert().serialize();
+		assertThat(crypto.checkRevocationCert(keypair1.pub().serialize(), revCertStr1)).isTrue();
+		assertThat(crypto.checkRevocationCert(keypair2.pub().serialize(), revCertStr2)).isTrue();
+
+		// Check Invalid Revocation Certs
+		assertThat(crypto.checkRevocationCert(keypair1.pub().serialize(), revCertStr2)).isFalse();
+		assertThat(crypto.checkRevocationCert(keypair2.pub().serialize(), revCertStr1)).isFalse();
+
+		// Check rnd tampered Revocation Certs
+		new SecureRandom().nextBytes(keypair1.revCert().secretRnd());
+		revCertStr1 = keypair1.revCert().serialize();
+		assertThat(crypto.checkRevocationCert(keypair1.pub().serialize(), revCertStr1)).isFalse();
+
+		// Check pub tampered Revocation Certs
+		System.arraycopy(keypair1.revCert().pubSigKey(), 0, keypair2.revCert().pubSigKey(), 0, keypair1.revCert().pubSigKey().length);
+		revCertStr2 = keypair2.revCert().serialize();
+		assertThat(crypto.checkRevocationCert(keypair2.pub().serialize(), revCertStr2)).isFalse();
 	}
 
 	@ParameterizedTest(name = "Raw enc/dec roundtrip (type={0})")
