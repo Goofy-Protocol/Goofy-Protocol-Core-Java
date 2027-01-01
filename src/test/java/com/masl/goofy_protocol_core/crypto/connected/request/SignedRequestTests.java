@@ -20,6 +20,7 @@ import org.mockito.Mockito;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
+import static com.masl.goofy_protocol_core.crypto.connected.GenericHandleCrypto.DEF_DOMAIN_SEPARATOR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
@@ -182,7 +183,7 @@ class SignedRequestTests extends BaseCryptoTestBase {
 
 		// Create fresh & mocked HandleCrypto
 		GenericHandleCrypto freshHandleCrypto = Mockito.mock(GenericHandleCrypto.class);
-		Mockito.when(freshHandleCrypto.getPublicSplitKeyFromHandle(actualHandle + "@" + DEF_DOMAIN)).thenReturn(keypair.pub().serialize());
+		Mockito.when(freshHandleCrypto.getPublicSplitKeyFromHandle(actualHandle + DEF_DOMAIN_SEPARATOR + DEF_DOMAIN)).thenReturn(keypair.pub().serialize());
 
 		// Sign
 		SignedRequest req = SignedRequest.fromParts(keypair, DEF_METHOD, DEF_PATH, DEF_BODY, handleCrypto);

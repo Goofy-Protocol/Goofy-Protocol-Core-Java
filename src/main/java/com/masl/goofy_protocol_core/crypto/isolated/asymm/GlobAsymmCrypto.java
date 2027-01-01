@@ -1,5 +1,7 @@
 package com.masl.goofy_protocol_core.crypto.isolated.asymm;
 
+import com.masl.goofy_protocol_core.crypto.connected.CryptoIdentity;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
@@ -35,6 +37,27 @@ public class GlobAsymmCrypto {
 
         AsymmCrypto.RevocationCertificate revCert = AsymmCrypto.RevocationCertificate.parse(revCertStr);
         return parsed.isRootRevocationCertValid(revCert, crypto);
+    }
+
+    public boolean checkKeypairMigrationCert(String ogPubSplitKey, String successorPubSplitKey, String keypairMigrationCert) {
+        AsymmCrypto.AsymmPubKeyPair parsedOg = AsymmCrypto.AsymmPubKeyPair.parse(ogPubSplitKey);
+        AsymmCrypto crypto = forType(parsedOg.type());
+        if (crypto == null)
+            throw new IllegalArgumentException("Invalid type");
+
+        AsymmCrypto.AsymmPubKeyPair parsedNext = AsymmCrypto.AsymmPubKeyPair.parse(successorPubSplitKey);
+        CryptoIdentity.KeypairMigrationCertificate cert = CryptoIdentity.KeypairMigrationCertificate.parse(keypairMigrationCert);
+        return cert.validate(parsedOg, parsedNext, crypto);
+    }
+
+    public CryptoIdentity.KeypairMigrationCertificate generateKeypairMigrationCert(String ogPrivSplitKey, String successorPubSplitKey) {
+        AsymmCrypto.AsymmPrivKeyPair parsedOg = AsymmCrypto.AsymmPrivKeyPair.parse(ogPrivSplitKey);
+        AsymmCrypto crypto = forType(parsedOg.type());
+        if (crypto == null)
+            throw new IllegalArgumentException("Invalid type");
+
+        AsymmCrypto.AsymmPubKeyPair parsedNext = AsymmCrypto.AsymmPubKeyPair.parse(successorPubSplitKey);
+        return CryptoIdentity.KeypairMigrationCertificate.create(parsedOg, parsedNext, crypto);
     }
 
     public AsymmCrypto.AsymmFullKeyPair generateKeypair(AsymmCryptoType type) {
