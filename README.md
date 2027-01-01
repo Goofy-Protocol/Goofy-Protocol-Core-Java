@@ -63,9 +63,10 @@ This allows users to maintain a single identity securely for as long as they lik
 
 * [x] Implement the Revocation Certificate in the Core Library
 * [ ] Implement the Multiple Keypair & Revocation/Update System
+  * [x] Create the CryptoIdentity Classes to manage Revocation/Migrations
   * [ ] Inside the Core Library (SignedRequest, etc.)
     * This could use extra headers or lookup methods to get all necessary data.
-    * It is important to differenciate between the FIDS and the services, as the services should ideally just look it up on the FIDS and the FIDS should get it from the user directly somehow.
+    * It is important to differentiate between the FIDS and the services, as the services should ideally just look it up on the FIDS and the FIDS should get it from the user directly somehow.
     * Potentially the services can try to validate the signed request and if it fails they could try to do a new lookup of the handle and potentially refresh the associated keys.
   * [ ] Inside the Core and Commons Library, in the places where User Identities matter and their public key gets accessed, the methods should ideally provide a List instead
   * [ ] Inside the Commons Library (Helper Methods, Update Mechanisms, Complete Identity Disabling)
