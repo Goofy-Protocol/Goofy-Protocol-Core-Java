@@ -133,14 +133,6 @@ public interface AsymmCrypto {
         public static AsymmFullKeyPair fromParts(String pubSplitKey, String privSplitKey) {
             return new AsymmFullKeyPair(AsymmPubKeyPair.parse(pubSplitKey), AsymmPrivKeyPair.parse(privSplitKey), null);
         }
-
-        // TODO: Remove?
-//        public boolean isRootRevocationCertValid(AsymmCrypto crypto) {
-//            if (revCert == null)
-//                return false;
-//
-//            return pub.isRootRevocationCertValid(revCert, crypto);
-//        }
     }
 
     // Actual revocation certificate object

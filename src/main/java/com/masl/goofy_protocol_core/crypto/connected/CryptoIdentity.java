@@ -57,7 +57,7 @@ public interface CryptoIdentity {
             byte[] signature, // The signature of the hash, signed with the previous keypair
             AsymmCryptoType sigType // the signature type (based on the keypair)
     ) {
-        public static String MIGRATION_CERT_DELIMITER = ".";
+        public static final String MIGRATION_CERT_DELIMITER = ".";
 
         // Create a new Migration Certificate for a given successor Keypair
         public static KeypairMigrationCertificate create(AsymmCrypto.AsymmPrivKeyPair ogPrivKey, AsymmCrypto.AsymmPubKeyPair successorPubKey, AsymmCrypto crypto) {
