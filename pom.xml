@@ -6,7 +6,7 @@
 
     <groupId>systems.rocc.goofy-protocol</groupId>
     <artifactId>goofy-protocol-core</artifactId>
-    <version>0.3.0</version>
+    <version>0.3.2</version>
     <packaging>jar</packaging>
 
     <name>Goofy Protocol Core</name>

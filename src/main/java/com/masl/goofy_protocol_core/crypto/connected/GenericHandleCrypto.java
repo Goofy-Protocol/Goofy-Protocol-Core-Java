@@ -15,10 +15,12 @@ public interface GenericHandleCrypto {
     String deriveHandle(String pubSplitKey);
     String deriveHandle(AsymmCrypto.AsymmPubKeyPair pubSplitKey);
 
-    // Handle to Keypair Lookup
+    // Crypto Identity Lookup
     // NOTE: The handle might have a domain attached (See Spec)
-    String getPublicSplitKeyFromHandle(String handle);
+    CryptoIdentity.PublicCryptoIdentity getCryptoIdentityFromHandle(String handle);
 
+    // Notify unusable crypto identity
+    void notifyCryptoIdentityNoLongerUsable(CryptoIdentity.PublicCryptoIdentity identity);
 
     // Handle & Domain Separation
     static String stripPotentialDomainFromHandle(String handle) {

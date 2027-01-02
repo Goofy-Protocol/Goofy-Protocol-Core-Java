@@ -15,9 +15,8 @@ public class HandleCrypto implements GenericHandleCrypto {
     private final HandleCryptoHelper handleCryptoHelper;
     private final List<String> wordList;
 
-    private Map<String, String> userKeyToHandleCache;
-    private Map<String, String> generalKeyToHandleCache;
-    private Map<String, String> sharedHandleToKeyCache;
+    private final Map<String, String> pubKeyToHandleCache;
+    private final Map<String, CryptoIdentity.PublicCryptoIdentity> handleToCryptoIdentityCache;
 
     public record HandleCryptoConfig() {}
 
@@ -29,49 +28,8 @@ public class HandleCrypto implements GenericHandleCrypto {
         this.handleCryptoHelper = handleCryptoHelper;
 
         wordList = handleCryptoHelper.loadWordList();
-        generalKeyToHandleCache = new ConcurrentHashMap<>(handleCryptoHelper.loadPersistedKeyToHandleMapCache());
-        userKeyToHandleCache = new ConcurrentHashMap<>(handleCryptoHelper.loadUserKeyToHandleMap());
-        generateHandleToKeyMapping();
-    }
-
-    // Persistence
-
-    synchronized public void reloadUserKeyToHandle() {
-        userKeyToHandleCache = new ConcurrentHashMap<>(handleCryptoHelper.loadUserKeyToHandleMap());
-        generateHandleToKeyMapping();
-    }
-
-    synchronized public void reloadGeneralKeyToHandle() {
-        generalKeyToHandleCache = new ConcurrentHashMap<>(handleCryptoHelper.loadPersistedKeyToHandleMapCache());
-        generateHandleToKeyMapping();
-    }
-
-    // Generate Reverse Mappings
-
-    synchronized public void generateHandleToKeyMapping() {
-        sharedHandleToKeyCache = new ConcurrentHashMap<>();
-        userKeyToHandleCache.forEach((pubSplitKey, handle) ->
-                sharedHandleToKeyCache.putIfAbsent(handle, pubSplitKey));
-        generalKeyToHandleCache.forEach((pubSplitKey, handle) ->
-                sharedHandleToKeyCache.putIfAbsent(handle, pubSplitKey));
-    }
-
-    // Adding Entries
-
-    public void addUserKeyToHandle(String pubSplitKey, String handle) {
-        if (!verifyKeyAndHandle(pubSplitKey, handle, false))
-            throw new IllegalArgumentException("Invalid key-handle pair");
-
-        userKeyToHandleCache.putIfAbsent(pubSplitKey, handle);
-        sharedHandleToKeyCache.putIfAbsent(handle, pubSplitKey);
-    }
-
-    public void addGeneralKeyToHandle(String pubSplitKey, String handle) {
-        if (!verifyKeyAndHandle(pubSplitKey, handle, false))
-            throw new IllegalArgumentException("Invalid key-handle pair");
-
-        generalKeyToHandleCache.putIfAbsent(pubSplitKey, handle);
-        sharedHandleToKeyCache.putIfAbsent(handle, pubSplitKey);
+        pubKeyToHandleCache = new ConcurrentHashMap<>(handleCryptoHelper.loadPersistedKeyToHandleMapCache());
+        handleToCryptoIdentityCache = new ConcurrentHashMap<>(handleCryptoHelper.loadPersistedCryptoIdentityCache());
     }
 
     // Verification
@@ -98,14 +56,10 @@ public class HandleCrypto implements GenericHandleCrypto {
     }
 
     public String deriveHandle(String pubSplitKey) {
-        if (userKeyToHandleCache.containsKey(pubSplitKey))
-            return userKeyToHandleCache.get(pubSplitKey);
-
-        return generalKeyToHandleCache.computeIfAbsent(pubSplitKey, _pubSplitKey -> {
+        return pubKeyToHandleCache.computeIfAbsent(pubSplitKey, _pubSplitKey -> {
             String handle = _internalDeriveHandle(_pubSplitKey);
             if (handle != null) {
                 handleCryptoHelper.addPersistedKeyToHandleMapping(_pubSplitKey, handle);
-                sharedHandleToKeyCache.putIfAbsent(handle, _pubSplitKey);
             }
             return handle;
         });
@@ -161,17 +115,20 @@ public class HandleCrypto implements GenericHandleCrypto {
     }
 
     // Handle to Keypair Lookup
-
-    public String getPublicSplitKeyFromHandle(String handle) {
+    public CryptoIdentity.PublicCryptoIdentity getCryptoIdentityFromHandle(String handle) {
         String strippedHandle = GenericHandleCrypto.stripPotentialDomainFromHandle(handle);
-        return sharedHandleToKeyCache.computeIfAbsent(strippedHandle, _ -> {
-            String pubSplitKey = handleCryptoHelper.lookupPubSplitKeyForHandleExternally(handle);
-            if (pubSplitKey != null) {
-                handleCryptoHelper.addPersistedKeyToHandleMapping(pubSplitKey, strippedHandle);
-                generalKeyToHandleCache.putIfAbsent(pubSplitKey, strippedHandle);
+        return handleToCryptoIdentityCache.computeIfAbsent(strippedHandle, _ -> {
+            var identity = handleCryptoHelper.lookupIdentityForHandleExternally(handle);
+            if (identity != null) {
+                String optDomain = GenericHandleCrypto.getPotentialDomainFromHandle(handle);
+                handleCryptoHelper.addPersistedCryptoIdentityEntry(strippedHandle, identity, optDomain);
             }
-            return pubSplitKey;
+            return identity;
         });
+    }
+
+    public void notifyCryptoIdentityNoLongerUsable(CryptoIdentity.PublicCryptoIdentity identity) {
+        handleCryptoHelper.notifyCryptoIdentityNoLongerUsable(identity);
     }
 
     // Static Method to load the Wordlist (for external projects)

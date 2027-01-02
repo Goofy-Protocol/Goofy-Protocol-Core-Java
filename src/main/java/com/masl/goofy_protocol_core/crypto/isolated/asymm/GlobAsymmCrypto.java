@@ -1,6 +1,7 @@
 package com.masl.goofy_protocol_core.crypto.isolated.asymm;
 
 import com.masl.goofy_protocol_core.crypto.connected.CryptoIdentity;
+import com.masl.goofy_protocol_core.crypto.connected.GenericHandleCrypto;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -67,6 +68,15 @@ public class GlobAsymmCrypto {
         return crypto.generateKeypair(type);
     }
 
+    // NOTE: When generating this private crypto identity,
+    public CryptoIdentity.PrivateCryptoIdentityWithRevocationCert generateCryptoIdentity(AsymmCryptoType type, GenericHandleCrypto handleCrypto) {
+        AsymmCrypto crypto = forType(type);
+        if (crypto == null)
+            throw new IllegalArgumentException("Invalid type");
+        var keypair = crypto.generateKeypair(type);
+        var handle = handleCrypto.deriveHandle(keypair.pub());
+        return CryptoIdentity.PrivateCryptoIdentity.createSimple(handle, keypair);
+    }
 
     // Encrypt Raw Byte Array into Byte Array
     public byte[] encryptRaw(byte[] data, String pubSplitKey) {

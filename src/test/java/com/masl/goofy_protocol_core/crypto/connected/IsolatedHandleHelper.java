@@ -20,10 +20,23 @@ public class IsolatedHandleHelper implements HandleCryptoHelper {
     }
 
     @Override
-    public Map<String, String> loadUserKeyToHandleMap() {
+    public Map<String, CryptoIdentity.PublicCryptoIdentity> loadPersistedCryptoIdentityCache() {
         return Map.of();
     }
 
     @Override
-    public String lookupPubSplitKeyForHandleExternally(String handle) {return null;}
+    public boolean addPersistedCryptoIdentityEntry(String strippedHandle, CryptoIdentity.PublicCryptoIdentity identity, String optHandleDomain) {
+        return false;
+    }
+
+    @Override
+    public CryptoIdentity.PublicCryptoIdentity lookupIdentityForHandleExternally(String handle) {
+        return null;
+    }
+
+    @Override
+    public void notifyCryptoIdentityNoLongerUsable(CryptoIdentity.PublicCryptoIdentity identity) {
+
+    }
+
 }

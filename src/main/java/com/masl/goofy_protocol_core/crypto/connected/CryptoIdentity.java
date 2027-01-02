@@ -17,6 +17,8 @@ import java.util.regex.Pattern;
 import static com.masl.goofy_protocol_core.crypto.connected.GenericHandleCrypto.DEF_DOMAIN_SEPARATOR;
 
 public interface CryptoIdentity {
+    int PUBLIC_KEYPAIR_INFO_LIMIT = 100;
+
     List<PublicKeypairInfo> getAllKeypairInfos();
 
     // Keypair Infos
@@ -44,7 +46,7 @@ public interface CryptoIdentity {
     }
 
     // Verification
-    boolean isIdentityValid(HandleCrypto handleCrypto);
+    boolean isIdentityValid(GenericHandleCrypto handleCrypto);
 
 
     // TODO: Test
@@ -115,8 +117,10 @@ public interface CryptoIdentity {
         public String serialize() {
             var obj = factory.objectNode();
             obj.put("pubKey", pubKey.serialize());
-            obj.put("usedRevocationCert", usedRevocationCert.serialize());
-            obj.put("keypairMigrationCert", keypairMigrationCert.serialize());
+            if (usedRevocationCert != null)
+                obj.put("usedRevocationCert", usedRevocationCert.serialize());
+            if (keypairMigrationCert != null)
+                obj.put("keypairMigrationCert", keypairMigrationCert.serialize());
             return obj.toString();
         }
 
@@ -177,15 +181,27 @@ public interface CryptoIdentity {
     // Not all information will always be provided with every request, it may need to be persisted locally or routinely queried from the FIDS of the user
     record PublicCryptoIdentity(
             String strippedHandle, // does not contain the domain part
-            String optHandleDomain, // is not necessary, TODO: decide if i should allow nulls or enforce ""
             List<PublicKeypairInfo> keypairInfos // First Entry is the root entry, Last Entry is the newest keypair, the order is important as it builds a chain!
     ) implements CryptoIdentity {
         private final static GlobAsymmCrypto crypto = new GlobAsymmCrypto();
+        final static JsonNodeFactory factory = JsonNodeFactory.instance;
+        final static ObjectMapper mapper = new ObjectMapper();
+
+        public static PublicCryptoIdentity createSimple(String fullHandle, AsymmCrypto.AsymmFullKeyPair keypair) {
+            return createSimple(fullHandle, keypair.pub());
+        }
+
+        public static PublicCryptoIdentity createSimple(String fullHandle, AsymmCrypto.AsymmPubKeyPair pubKey) {
+            // Extract Handle Parts
+            String strippedHandle = GenericHandleCrypto.stripPotentialDomainFromHandle(fullHandle);
+            PublicKeypairInfo info = new PublicKeypairInfo(pubKey, null, null);
+            return new PublicCryptoIdentity(strippedHandle, List.of(info));
+        }
 
         @Override
-        public boolean isIdentityValid(HandleCrypto handleCrypto) {
+        public boolean isIdentityValid(GenericHandleCrypto handleCrypto) {
             // Check Size 1 - 100 entries
-            if (keypairInfos == null || keypairInfos.isEmpty() || keypairInfos().size() > 100)
+            if (keypairInfos == null || keypairInfos.isEmpty() || keypairInfos().size() > PUBLIC_KEYPAIR_INFO_LIMIT)
                 return false;
 
             // Check if the first keypair is valid
@@ -194,7 +210,7 @@ public interface CryptoIdentity {
                 return false;
 
             // Check if the first keypair derives the stripped handle
-            if (!handleCrypto.deriveHandle(rootKeypair.pubKey).equals(strippedHandle))
+            if (!handleCrypto.verifyKeyAndHandle(rootKeypair.pubKey, strippedHandle))
                 return false;
 
             // Check all non-last keypair infos
@@ -241,8 +257,48 @@ public interface CryptoIdentity {
         public List<PublicKeypairInfo> getAllKeypairInfos() {
             return keypairInfos;
         }
+
+        // Using a JSON object since all fields already have string serializations, adding another layer would either overcomplicate it or waste space
+        public String serialize() {
+            var obj = factory.objectNode();
+            obj.put("handle", strippedHandle);
+            obj.set("keypairInfos", PublicKeypairInfo.serializeList(keypairInfos));
+            return obj.toString();
+        }
+
+        public static PublicCryptoIdentity parse(String str) {
+            var obj = mapper.readTree(str);
+            if (obj == null || !obj.isObject())
+                throw new IllegalArgumentException("Expected a JSON object");
+
+            // Get Handle Field
+            var handleNode = obj.get("handle");
+            if (handleNode == null || !handleNode.isString())
+                throw new IllegalArgumentException("Missing or invalid handle");
+            String handle = handleNode.stringValue();
+
+            // Parse Keypair Infos
+            var keypairInfosNode = obj.get("keypairInfos");
+            if (keypairInfosNode == null || !keypairInfosNode.isArray())
+                throw new IllegalArgumentException("Missing or invalid keypairInfos");
+            var keypairInfos = PublicKeypairInfo.parseList((ArrayNode) keypairInfosNode);
+
+            // Check Size
+            if (keypairInfos.isEmpty() || keypairInfos.size() > PUBLIC_KEYPAIR_INFO_LIMIT)
+                throw new IllegalArgumentException("keypairInfos size must be between 1 and 100");
+
+            return new PublicCryptoIdentity(handle, keypairInfos);
+        }
     }
 
+    // This is a record used when creating a new private crypto identity or applying a migration
+    // It contains the normal identity alongside the generated revocation certificate
+    // THE REVOCATION CERT SHOULD BE STORED SEPARATELY FROM THE CRYPTO IDENTITY,
+    // as it should ONLY be used for revocations or migrations
+    // DO NOT STORE THIS RECORD, ONLY USE IT IN PASSING!
+    record PrivateCryptoIdentityWithRevocationCert(PrivateCryptoIdentity identity, AsymmCrypto.RevocationCertificate GENERATED_REVOCATION_CERT) {
+
+    }
 
     // TODO: Test
     // A record containing all relevant information that is needed to deal with a cryptographic identity associated with a handle
@@ -250,17 +306,30 @@ public interface CryptoIdentity {
     // Using this record the user can safely create signed requests, encrypt data, read encrypted data and also create the public crypto identity parts
     record PrivateCryptoIdentity(
             String strippedHandle, // does not contain the domain part
-            String optHandleDomain, // is not necessary, TODO: decide if i should allow nulls or enforce ""
+            String optHandleDomain, // is not necessary, makes sense to have though
             List<PublicKeypairInfo> keypairInfos, // First Entry is the root entry, Last Entry is the newest keypair, the order is important as it builds a chain!
             List<AsymmCrypto.AsymmPrivKeyPair> privKeys // Same order as the keypairInfos field, just with the private key counterpart
     ) implements CryptoIdentity {
         private final static GlobAsymmCrypto crypto = new GlobAsymmCrypto();
+        final static JsonNodeFactory factory = JsonNodeFactory.instance;
+        final static ObjectMapper mapper = new ObjectMapper();
+
+        public static PrivateCryptoIdentityWithRevocationCert createSimple(String fullHandle, AsymmCrypto.AsymmFullKeyPair keypair) {
+            // Extract Handle Parts
+            String strippedHandle = GenericHandleCrypto.stripPotentialDomainFromHandle(fullHandle);
+            String optHandleDomain = GenericHandleCrypto.getPotentialDomainFromHandle(fullHandle);
+
+            PublicKeypairInfo info = new PublicKeypairInfo(keypair.pub(), null, null);
+            var identity = new PrivateCryptoIdentity(strippedHandle, optHandleDomain, List.of(info), List.of(keypair.priv()));
+            assert keypair.revCert() != null;
+            return new PrivateCryptoIdentityWithRevocationCert(identity, keypair.revCert());
+        }
 
         // This will attach a new keypair, a generated migration cert and the revocation cert
         // This will make the newest keypair no longer usable once transmitted
         // Instead the provided keypair will be the newest keypair and should be used from now on
         // Use with caution, as the older keypairs will no longer work!
-        public void addMigration(AsymmCrypto.AsymmFullKeyPair newKeypair, AsymmCrypto.RevocationCertificate oldRevocationCert) {
+        public PrivateCryptoIdentityWithRevocationCert withMigration(AsymmCrypto.AsymmFullKeyPair newKeypair, AsymmCrypto.RevocationCertificate oldRevocationCert) {
             if (!isIdentityUsable())
                 throw new IllegalArgumentException("Identity can no longer be used!");
 
@@ -268,17 +337,25 @@ public interface CryptoIdentity {
             if (!crypto.checkRevocationCert(lastInfo.pubKey.serialize(), oldRevocationCert.serialize()))
                 throw new IllegalArgumentException("Revocation Cert is not valid for newest Public Key!");
 
-            var migrationCert = crypto.generateKeypairMigrationCert(privKeys.getLast().serialize(), newKeypair.pub().serialize());
-            keypairInfos.set(keypairInfos.size(), new PublicKeypairInfo(lastInfo.pubKey, oldRevocationCert, migrationCert));
-            keypairInfos.add(new PublicKeypairInfo(newKeypair.pub(), null, null));
-            privKeys.add(newKeypair.priv());
+            var migrationCert = crypto.generateKeypairMigrationCert(getNewestPrivKey().serialize(), newKeypair.pub().serialize());
+
+            var newKeypairInfos = new ArrayList<>(keypairInfos);
+            newKeypairInfos.set(keypairInfos.size(), new PublicKeypairInfo(lastInfo.pubKey, oldRevocationCert, migrationCert));
+            newKeypairInfos.add(new PublicKeypairInfo(newKeypair.pub(), null, null));
+
+            var newPrivKeys = new ArrayList<>(privKeys);
+            newPrivKeys.add(newKeypair.priv());
+
+            var identity = new PrivateCryptoIdentity(strippedHandle, optHandleDomain, newKeypairInfos, newPrivKeys);
+            assert newKeypair.revCert() != null;
+            return new PrivateCryptoIdentityWithRevocationCert(identity, newKeypair.revCert());
         }
 
         // This will attach the revocation certificate to the last keypairInfo entry,
         // Sending the public Version of this Record with the revocation certificate
         // WILL make the cryptographic identity and all keypairs no longer usable!
         // Use with caution, there is no reverting it, once its sent
-        public void submitCompleteRevocation(AsymmCrypto.RevocationCertificate revocationCert) {
+        public PrivateCryptoIdentity withCompleteRevocation(AsymmCrypto.RevocationCertificate revocationCert) {
             if (!isIdentityUsable())
                 throw new IllegalArgumentException("Identity can no longer be used!");
 
@@ -286,18 +363,21 @@ public interface CryptoIdentity {
             if (!crypto.checkRevocationCert(lastInfo.pubKey.serialize(), revocationCert.serialize()))
                 throw new IllegalArgumentException("Revocation Cert is not valid for newest Public Key!");
 
-            keypairInfos.set(keypairInfos.size(), new PublicKeypairInfo(lastInfo.pubKey, revocationCert, null));
+            var newKeypairInfos = new ArrayList<>(keypairInfos);
+            newKeypairInfos.set(keypairInfos.size(), new PublicKeypairInfo(lastInfo.pubKey, revocationCert, null));
+
+            return new PrivateCryptoIdentity(strippedHandle, optHandleDomain, newKeypairInfos, privKeys);
         }
 
 
         public PublicCryptoIdentity toPublicIdentity() {
-            return new PublicCryptoIdentity(strippedHandle, optHandleDomain, keypairInfos);
+            return new PublicCryptoIdentity(strippedHandle, keypairInfos);
         }
 
         @Override
-        public boolean isIdentityValid(HandleCrypto handleCrypto) {
+        public boolean isIdentityValid(GenericHandleCrypto handleCrypto) {
             // Check Size 1 - 100 entries
-            if (keypairInfos == null || keypairInfos.isEmpty() || keypairInfos().size() > 100 || keypairInfos.size() != privKeys().size())
+            if (keypairInfos == null || keypairInfos.isEmpty() || keypairInfos().size() > PUBLIC_KEYPAIR_INFO_LIMIT || keypairInfos.size() != privKeys().size())
                 return false;
 
             // Check priv keys
@@ -321,8 +401,13 @@ public interface CryptoIdentity {
             return res;
         }
 
-        final static JsonNodeFactory factory = JsonNodeFactory.instance;
-        final static ObjectMapper mapper = new ObjectMapper();
+        public AsymmCrypto.AsymmPrivKeyPair getNewestPrivKey() {
+            return privKeys.getLast();
+        }
+
+        public AsymmCrypto.AsymmPrivKeyPair getRootPrivKey() {
+            return privKeys.getLast();
+        }
 
         // Using a JSON object since all fields already have string serializations, adding another layer would either overcomplicate it or waste space
         public String serialize() {
