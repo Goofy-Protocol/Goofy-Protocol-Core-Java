@@ -69,8 +69,8 @@ This allows users to maintain a single identity securely for as long as they lik
   * [x] Inside the Core Library (SignedRequest, etc.)
     * This could use extra headers or lookup methods to get all necessary data.
     * It is important to differentiate between the FIDS and the services, as the services should ideally just look it up on the FIDS and the FIDS should get it from the user directly somehow.
-  * [ ] Inside the Core and Commons Library, in the places where User Identities matter and their public key gets accessed, the methods should ideally provide a List instead
-    * Potentially the services can try to validate the signed request and if it fails they could try to do a new lookup of the handle and potentially refresh the associated keys.
+  * [x] Inside the Core and Commons Library, in the places where User Identities matter and their public key gets accessed, the methods should ideally provide a List instead
+  * [ ] Potentially the services can try to validate the signed request and if it fails they could try to do a new lookup of the handle and potentially refresh the associated keys.
   * [ ] Inside the Commons Library (Helper Methods, Update Mechanisms, Complete Identity Disabling)
     * It is important that the revocation certificate can only be used once and gets stored so that in the future the cryptographic keys can no longer be used. ideally if the identity is fully locked out, maybe there should be a method to let services know that they could restrict/disable/delete(?) the user
   * [ ] Inside the FIDS and IRC Backend -> Server Identity and how it should be structured / if its needed

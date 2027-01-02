@@ -49,7 +49,6 @@ public interface CryptoIdentity {
     boolean isIdentityValid(GenericHandleCrypto handleCrypto);
 
 
-    // TODO: Test
     // Keypairs can either be fully revoked (assume that no more cryptography with this keypair is safe) by only providing the revocation certificate
     // Or they can inform the parties that there is a "successor" keypair, which should be used for the provided identity/handle
     // This record contains all fields needed to express such a keypair "migration" and should only be used in tandem with the revocation certificate
@@ -100,7 +99,6 @@ public interface CryptoIdentity {
     }
 
 
-    // TODO: Test
     // A record containing all relevant information for a single keypair, a user has one main keypair (usually the root) linked to their handle/identity
     // But there are cases where users need to migrate to new a new keypair or fully revoke their identity.
     // To keep track of all the potential data, it is collected inside this record
@@ -175,7 +173,6 @@ public interface CryptoIdentity {
     }
 
 
-    // TODO: Test
     // A record containing all relevant information that is needed to deal with a cryptographic identity associated with a handle
     // This should be used in most places, for example signed requests, cryptography operations, etc. ensuring the right keypair is used
     // Not all information will always be provided with every request, it may need to be persisted locally or routinely queried from the FIDS of the user
@@ -186,17 +183,6 @@ public interface CryptoIdentity {
         private final static GlobAsymmCrypto crypto = new GlobAsymmCrypto();
         final static JsonNodeFactory factory = JsonNodeFactory.instance;
         final static ObjectMapper mapper = new ObjectMapper();
-
-        public static PublicCryptoIdentity createSimple(String fullHandle, AsymmCrypto.AsymmFullKeyPair keypair) {
-            return createSimple(fullHandle, keypair.pub());
-        }
-
-        public static PublicCryptoIdentity createSimple(String fullHandle, AsymmCrypto.AsymmPubKeyPair pubKey) {
-            // Extract Handle Parts
-            String strippedHandle = GenericHandleCrypto.stripPotentialDomainFromHandle(fullHandle);
-            PublicKeypairInfo info = new PublicKeypairInfo(pubKey, null, null);
-            return new PublicCryptoIdentity(strippedHandle, List.of(info));
-        }
 
         @Override
         public boolean isIdentityValid(GenericHandleCrypto handleCrypto) {
@@ -300,7 +286,6 @@ public interface CryptoIdentity {
 
     }
 
-    // TODO: Test
     // A record containing all relevant information that is needed to deal with a cryptographic identity associated with a handle
     // This record also includes the private keys so this should be stored (encrypted) inside the FIDS for example
     // Using this record the user can safely create signed requests, encrypt data, read encrypted data and also create the public crypto identity parts
@@ -340,7 +325,7 @@ public interface CryptoIdentity {
             var migrationCert = crypto.generateKeypairMigrationCert(getNewestPrivKey().serialize(), newKeypair.pub().serialize());
 
             var newKeypairInfos = new ArrayList<>(keypairInfos);
-            newKeypairInfos.set(keypairInfos.size(), new PublicKeypairInfo(lastInfo.pubKey, oldRevocationCert, migrationCert));
+            newKeypairInfos.set(keypairInfos.size() - 1, new PublicKeypairInfo(lastInfo.pubKey, oldRevocationCert, migrationCert));
             newKeypairInfos.add(new PublicKeypairInfo(newKeypair.pub(), null, null));
 
             var newPrivKeys = new ArrayList<>(privKeys);
@@ -364,7 +349,7 @@ public interface CryptoIdentity {
                 throw new IllegalArgumentException("Revocation Cert is not valid for newest Public Key!");
 
             var newKeypairInfos = new ArrayList<>(keypairInfos);
-            newKeypairInfos.set(keypairInfos.size(), new PublicKeypairInfo(lastInfo.pubKey, revocationCert, null));
+            newKeypairInfos.set(keypairInfos.size() - 1, new PublicKeypairInfo(lastInfo.pubKey, revocationCert, null));
 
             return new PrivateCryptoIdentity(strippedHandle, optHandleDomain, newKeypairInfos, privKeys);
         }

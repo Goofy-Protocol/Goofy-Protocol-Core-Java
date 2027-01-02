@@ -71,40 +71,4 @@ class HandleTests extends BaseCryptoTestBase {
 		assertThat(handle).isNotNull();
 		assertThat(handle).isEqualTo(knownPubSplitKeyHandle);
 	}
-
-	// TODO: Use as base for the crypto identity lookup tests
-//	@ParameterizedTest(name = "Keygen & handle derivation + (cached) lookup (type={0})")
-//	@EnumSource(AsymmCryptoType.class)
-//	void testHandleDerivationLookup(AsymmCryptoType type) {
-//		var keypair = crypto.generateKeypair(type);
-//		assertThat(keypair).isNotNull();
-//		assertThat(crypto.checkPublicSplitKey(keypair.pub().serialize())).isTrue();
-//
-//		String handle = handleCrypto.deriveHandle(keypair.pub().serialize());
-//		assertThat(handle).isNotNull();
-//		assertThat(handleCrypto.verifyKeyAndHandle(keypair.pub().serialize(), handle)).isTrue();
-//
-//		String pubSplitKey = handleCrypto.getPublicSplitKeyFromHandle(handle);
-//		assertThat(pubSplitKey).isNotNull();
-//		assertThat(pubSplitKey).isEqualTo(keypair.pub().serialize());
-//	}
-//
-//	@ParameterizedTest(name = "Keygen & unknown lookup (type={0})")
-//	@EnumSource(AsymmCryptoType.class)
-//	void testHandleUnknownLookup(AsymmCryptoType type) {
-//		var keypair = crypto.generateKeypair(type);
-//		assertThat(keypair).isNotNull();
-//		assertThat(crypto.checkPublicSplitKey(keypair.pub().serialize())).isTrue();
-//
-//		// Derive it without interacting with the cache
-//		String handle = handleCrypto._internalDeriveHandle(keypair.pub().serialize());
-//		assertThat(handle).isNotNull();
-//
-//		// Verify without cache
-//		assertThat(handleCrypto.verifyKeyAndHandle(keypair.pub().serialize(), handle, false)).isTrue();
-//
-//		// Lookup Key (should not be cached -> should not be found)
-//		String pubSplitKey = handleCrypto.getPublicSplitKeyFromHandle(handle);
-//		assertThat(pubSplitKey).isNull();
-//	}
 }
